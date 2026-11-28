@@ -2,7 +2,8 @@
 
 **Дата создания:** 2026-11-28  
 **Версия проекта:** 1.0.1 (PyPI)  
-**Статус реализации:** 15/15 фаз, 96 задач, 222 теста, 72% покрытие
+**Статус реализации:** 15/15 фаз, 96 задач, 222 теста, 72% покрытие  
+**Milestone:** [RAID Log](https://github.com/realrvs/regulated-llm-eval-framework/milestone/16) (47 open / 0 closed)
 
 ---
 
@@ -10,21 +11,21 @@
 
 Риски, которые могут повлиять на проект в будущем.
 
-| ID | Риск | Вероятн. | Влияние | Risk Score | Категория | Mitigation | Статус |
-|----|------|----------|---------|------------|-----------|------------|--------|
-| **R-01** | PII утечка в LLM-провайдера из-за бага в redactor | 3 | 5 | **15** | Security | PII-redaction mandatory, 100% тестовое покрытие TC-SEC-002, audit-лог | 🟡 Monitor |
-| **R-02** | Prompt Injection через retrieved-документы обходит фильтр | 4 | 4 | **16** | Security | Allowlist доменов + эвристики, LLM-проверка при сомнении, NFR-SEC-003 | 🟡 Monitor |
-| **R-03** | Secrets (API-keys) попадают в логи/спаны из-за человеческого фактора | 3 | 5 | **15** | Security | Маскирование `***`, secrets только из env, TC-SEC-004, CI-grep | 🟢 Mitigated |
-| **R-04** | LLM-провайдер недоступен / rate-limit → прогон зависает | 4 | 3 | **12** | Availability | Timeout, retry с exponential backoff, `degraded`-статус, SLO judge p95 ≤ 5s | 🟢 Mitigated |
-| **R-05** | Data poisoning golden set искажает метрики | 3 | 4 | **12** | Data Integrity | Pydantic-схема, content hash, `expert_validated`, аудит изменений | 🟢 Mitigated |
-| **R-06** | Judge не калиброван (kappa < 0.6), но отчёт публикуется | 4 | 3 | **12** | Quality | Обязательная калибровка, статус PASS/FAIL в отчёте, порог в манифесте | 🟢 Mitigated |
-| **R-07** | PII в OTel-атрибутах спанов/логов | 3 | 4 | **12** | Security | Redaction middleware, allowlist атрибутов, TC-SEC-002 | 🟢 Mitigated |
-| **R-08** | Вредоносная зависимость (presidio, streamlit, LLM SDK) | 2 | 5 | **10** | Supply Chain | `pip-audit` в CI, lock-файл, Dependabot | 🔴 Open |
-| **R-09** | Elevation of Privilege: пользователь случайно отправляет PII в foreign provider | 3 | 4 | **12** | Security | Явное подтверждение (`--i-understand-152fz`), предупреждение в stderr, audit-лог | 🟢 Mitigated |
-| **R-10** | Гигантский golden set → OOM | 2 | 3 | **6** | Performance | Лимит размера (≤ 5000 записей), streaming-режим | 🟢 Mitigated |
-| **R-11** | Изменение API LLM-провайдера ломает адаптер | 3 | 3 | **9** | Integration | Adapter-тесты с mock, version pinning зависимостей | 🔴 Open |
-| **R-12** | Regulatory changes (152-ФЗ amendments) требуют изменений в redaction | 2 | 4 | **8** | Compliance | Модульный PII-redactor, regex-конфигурация, easy to update | 🟢 Low |
-| **R-13** | Overreliance пользователей на LLM-as-a-judge без экспертной валидации | 4 | 3 | **12** | Quality | Обязательная калибровка, clear warnings в отчётах, порог kappa | 🟢 Mitigated |
+| ID | GitHub | Риск | Вероятн. | Влияние | Risk Score | Категория | Статус |
+|----|--------|------|----------|---------|------------|-----------|--------|
+| **R-01** | [#152](https://github.com/realrvs/regulated-llm-eval-framework/issues/152) | PII утечка в LLM-провайдера | 3 | 5 | **15** | Security | 🟡 Monitor |
+| **R-02** | [#160](https://github.com/realrvs/regulated-llm-eval-framework/issues/160) | Prompt Injection обходит фильтр | 4 | 4 | **16** | Security | 🟡 Monitor |
+| **R-03** | [#163](https://github.com/realrvs/regulated-llm-eval-framework/issues/163) | Secrets в логах/спанах | 3 | 5 | **15** | Security | 🟢 Mitigated |
+| **R-04** | [#162](https://github.com/realrvs/regulated-llm-eval-framework/issues/162) | LLM-провайдер недоступен / rate-limit | 4 | 3 | **12** | Availability | 🟢 Mitigated |
+| **R-05** | [#151](https://github.com/realrvs/regulated-llm-eval-framework/issues/151) | Data poisoning golden set | 3 | 4 | **12** | Data Integrity | 🟢 Mitigated |
+| **R-06** | [#157](https://github.com/realrvs/regulated-llm-eval-framework/issues/157) | Judge не калиброван (kappa < 0.6) | 4 | 3 | **12** | Quality | 🟢 Mitigated |
+| **R-07** | [#155](https://github.com/realrvs/regulated-llm-eval-framework/issues/155) | PII в OTel-атрибутах | 3 | 4 | **12** | Security | 🟢 Mitigated |
+| **R-08** | [#158](https://github.com/realrvs/regulated-llm-eval-framework/issues/158) | Вредоносная зависимость | 2 | 5 | **10** | Supply Chain | 🔴 Open |
+| **R-09** | [#161](https://github.com/realrvs/regulated-llm-eval-framework/issues/161) | EoP: PII в foreign provider | 3 | 4 | **12** | Security | 🟢 Mitigated |
+| **R-10** | [#159](https://github.com/realrvs/regulated-llm-eval-framework/issues/159) | Гигантский golden set → OOM | 2 | 3 | **6** | Performance | 🟢 Mitigated |
+| **R-11** | [#205](https://github.com/realrvs/regulated-llm-eval-framework/issues/205) | Изменение API LLM-провайдера | 3 | 3 | **9** | Integration | 🔴 Open |
+| **R-12** | [#206](https://github.com/realrvs/regulated-llm-eval-framework/issues/206) | Regulatory changes (152-ФЗ) | 2 | 4 | **8** | Compliance | 🟢 Low |
+| **R-13** | [#204](https://github.com/realrvs/regulated-llm-eval-framework/issues/204) | Overreliance на LLM-as-a-judge | 4 | 3 | **12** | Quality | 🟢 Mitigated |
 
 **Top-3 Risks:** R-02 (16), R-02 (16), R-01/R-03 (15)
 
@@ -32,22 +33,22 @@
 
 ## A — Assumptions (Предположения)
 
-Вещества, принимаемые за истину, но требующие проверки.
+Предположения, принимаемые за истину, но требующие проверки.
 
-| ID | Предположение | Область | Кто подтверждает | Статус | Дата проверки |
-|----|---------------|---------|------------------|--------|---------------|
-| **A-01** | PII-regex для РФ (ИНН, СНИЛС, паспорт) покрывает ≥ 99% случаев | Security | security-team | 🔴 Open | — |
-| **A-02** | YandexGPT/GigaChat доступны для eval в целевой юрисдикции | Integration | infra-team | 🟢 Confirmed | — |
-| **A-03** | OpenAI-compatible API не будет использоваться без явного opt-in | Security | product-team | 🟡 Pending | — |
-| **A-04** | Порог `expert_validated` ≥ 80% в golden set v1 адекватен | Data Quality | data-team | 🔴 Open | — |
-| **A-05** | Cohen's kappa ≥ 0.6 — корректный порог для judge calibration | Quality | ai-team | 🟡 Pending | — |
-| **A-06** | OTel auto-instrumentation + redaction middleware не влияет на latency > 10% | Performance | sre-team | 🔴 Open | — |
-| **A-07** | Streamlit v1 достаточно для human-in-the-loop UI | UX | product-team | 🟡 Pending | — |
-| **A-08** | Jinja2-шаблоны (MD/HTML) покрывают все requirements для reports | Quality | product-team | 🟢 Confirmed | — |
-| **A-09** | Presidio + custom regex для PII redaction эффективнее чистого presidio | Security | security-team | 🔴 Open | — |
-| **A-10** | Прайс-лист провайдеров стабилен (cost tracking точен) | Cost | finance-team | 🔴 Open | — |
-| **A-11** | 152-ФЗ не требует хранения PII значений в audit-логах | Compliance | legal-team | 🟢 Confirmed | — |
-| **A-12** | W3C `traceparent` поддерживается всеми OTel-бэкендами (Jaeger, Zipkin) | Observability | sre-team | 🟢 Confirmed | — |
+| ID | GitHub | Предположение | Область | Статус |
+|----|--------|---------------|---------|--------|
+| **A-01** | [#164](https://github.com/realrvs/regulated-llm-eval-framework/issues/164) | PII-regex покрывает ≥ 99% случаев | Security | 🔴 Open |
+| **A-02** | [#174](https://github.com/realrvs/regulated-llm-eval-framework/issues/174) | YandexGPT/GigaChat доступны | Integration | 🟢 Confirmed |
+| **A-03** | [#167](https://github.com/realrvs/regulated-llm-eval-framework/issues/167) | OpenAI без явного opt-in | Security | 🟡 Pending |
+| **A-04** | [#177](https://github.com/realrvs/regulated-llm-eval-framework/issues/177) | expert_validated ≥ 80% адекватен | Data Quality | 🔴 Open |
+| **A-05** | [#166](https://github.com/realrvs/regulated-llm-eval-framework/issues/166) | kappa ≥ 0.6 — корректный порог | Quality | 🟡 Pending |
+| **A-06** | [#169](https://github.com/realrvs/regulated-llm-eval-framework/issues/169) | OTel не влияет на latency > 10% | Performance | 🔴 Open |
+| **A-07** | [#173](https://github.com/realrvs/regulated-llm-eval-framework/issues/173) | Streamlit v1 достаточно для UI | UX | 🟡 Pending |
+| **A-08** | [#165](https://github.com/realrvs/regulated-llm-eval-framework/issues/165) | Jinja2 покрывает все requirements | Quality | 🟢 Confirmed |
+| **A-09** | [#170](https://github.com/realrvs/regulated-llm-eval-framework/issues/170) | Presidio + regex эффективнее | Security | 🔴 Open |
+| **A-10** | [#171](https://github.com/realrvs/regulated-llm-eval-framework/issues/171) | Прайс-лист стабилен | Cost | 🔴 Open |
+| **A-11** | [#176](https://github.com/realrvs/regulated-llm-eval-framework/issues/176) | 152-ФЗ не требует PII в логах | Compliance | 🟢 Confirmed |
+| **A-12** | [#175](https://github.com/realrvs/regulated-llm-eval-framework/issues/175) | traceparent поддерживается всеми | Observability | 🟢 Confirmed |
 
 ---
 
@@ -55,20 +56,20 @@
 
 Актуальные проблемы, требующие решения.
 
-| ID | Issue | Приоритет | Категория | Ответственный | Статус | Создан | Решено |
-|----|-------|-----------|-----------|---------------|--------|--------|--------|
-| **I-01** | Coverage 72% < целевого 80% (порог снижен до 65% в CI) | P1 | Quality | dev-team | 🟡 In Progress | 09.11.2026 | — |
-| **I-02** | `pip-audit` не настроен в CI | P2 | Security | sre-team | 🔴 Open | 28.11.2026 | — |
-| **I-03** | macOS/Windows matrix не проверялась явно | P2 | Compatibility | sre-team | 🔴 Open | 28.11.2026 | — |
-| **I-04** | README quickstart не проверен на чистой машине (TC-046) | P2 | Documentation | product-team | 🔴 Open | 28.11.2026 | — |
-| **I-05** | `SECURITY.md` отсутствует | P1 | Security | dev-team | 🔴 Open | 28.11.2026 | — |
-| **I-06** | `CONTRIBUTING.md` отсутствует | P3 | Documentation | dev-team | 🔴 Open | 28.11.2026 | — |
-| **I-07** | Git tag `v1.0.0` + GitHub Release не создан | P2 | Release | dev-team | 🔴 Open | 28.11.2026 | — |
-| **I-08** | Observability Verification (OV-01..OV-07) не выполнена (нет Grafana/Prometheus) | P2 | Observability | sre-team | 🔴 Open | 28.11.2026 | — |
-| **I-09** | Rollback Plan не тестировался на staging | P2 | Operations | sre-team | 🔴 Open | 28.11.2026 | — |
-| **I-10** | Все задачи в `tasks.md` помечены `[ ]` (не размечены после реализации) | P3 | Process | dev-team | 🟢 Won't Fix | — | — |
-| **I-11** | `datasets/calibration_v1/sample.jsonl` существует как `.json`, не `.jsonl` | P2 | Data | data-team | 🔴 Open | 28.11.2026 | — |
-| **I-12** | Cost tracking: прайс-лист провайдеров не актуализирован | P3 | Cost | product-team | 🔴 Open | 28.11.2026 | — |
+| ID | GitHub | Issue | Приоритет | Категория | Статус |
+|----|--------|-------|-----------|-----------|--------|
+| **I-01** | [#184](https://github.com/realrvs/regulated-llm-eval-framework/issues/184) | Coverage 72% < 80% (порог 65%) | P1 | Quality | 🟡 In Progress |
+| **I-02** | [#185](https://github.com/realrvs/regulated-llm-eval-framework/issues/185) | pip-audit не настроен в CI | P2 | Security | 🔴 Open |
+| **I-03** | [#182](https://github.com/realrvs/regulated-llm-eval-framework/issues/182) | macOS/Windows matrix не проверялась | P2 | Compatibility | 🔴 Open |
+| **I-04** | [#181](https://github.com/realrvs/regulated-llm-eval-framework/issues/181) | README quickstart не проверен | P2 | Documentation | 🔴 Open |
+| **I-05** | [#180](https://github.com/realrvs/regulated-llm-eval-framework/issues/180) | SECURITY.md отсутствует | P1 | Security | 🔴 Open |
+| **I-06** | [#178](https://github.com/realrvs/regulated-llm-eval-framework/issues/178) | CONTRIBUTING.md отсутствует | P3 | Documentation | 🔴 Open |
+| **I-07** | [#186](https://github.com/realrvs/regulated-llm-eval-framework/issues/186) | Git tag v1.0.0 + Release не создан | P2 | Release | 🔴 Open |
+| **I-08** | [#179](https://github.com/realrvs/regulated-llm-eval-framework/issues/179) | Observability Verification не выполнена | P2 | Observability | 🔴 Open |
+| **I-09** | [#187](https://github.com/realrvs/regulated-llm-eval-framework/issues/187) | Rollback Plan не тестировался | P2 | Operations | 🔴 Open |
+| **I-10** | — | Задачи в tasks.md помечены [ ] | P3 | Process | 🟢 Won't Fix |
+| **I-11** | [#183](https://github.com/realrvs/regulated-llm-eval-framework/issues/183) | calibration_v1 как .json, не .jsonl | P2 | Data | 🔴 Open |
+| **I-12** | [#188](https://github.com/realrvs/regulated-llm-eval-framework/issues/188) | Cost tracking: прайс-лист не актуален | P3 | Cost | 🔴 Open |
 
 ---
 
@@ -76,22 +77,22 @@
 
 Внешние факторы, от которых зависит проект.
 
-| ID | Зависимость | Тип | Статус | Влияние | Mitigation |
-|----|-------------|-----|--------|---------|------------|
-| **D-01** | Python 3.11+ (constraint) | Runtime | 🟢 Active | Блокирует совместимость со старыми env | Pin `python_requires>=3.11` в pyproject.toml |
-| **D-02** | YandexGPT API (адаптер) | External API | 🟢 Active | Bлокирует eval через YandexGPT | Mock-адаптер для тестов, fallback на GigaChat |
-| **D-03** | GigaChat API (адаптер) | External API | 🟢 Active | Bлокирует eval через GigaChat | Mock-адаптер для тестов |
-| **D-04** | OpenAI-compatible API (адаптер) | External API | 🟡 Conditional | Только с opt-in (`--allow-foreign-provider`) | Provider allowlist, env-flag |
-| **D-05** | Presidio (PII redaction) | Dependency | 🟢 Active | Bлокирует PII-redaction | Custom regex fallback, version pinning |
-| **D-06** | Typer (CLI framework) | Dependency | 🟢 Active | Bлокирует CLI | Version pinning, fallback на argparse |
-| **D-07** | pandas + scikit-learn (metrics) | Dependency | 🟢 Active | Bлокирует aggregation + calibration | Version pinning |
-| **D-08** | Jinja2 (reports) | Dependency | 🟢 Active | Bлокирует MD/HTML templates | Version pinning |
-| **D-09** | Streamlit (human-in-the-loop) | Dependency | 🟡 Optional | Только для T-601..T-603 | Feature flag, optional dependency |
-| **D-10** | OpenTelemetry SDK | Dependency | 🟢 Active | Bлокирует observability | Version pinning, redaction middleware |
-| **D-11** | GitHub (CI/CD) | Infrastructure | 🟢 Active | Bлокирует lint/test/matrix/docs checks | Local CI fallback (pre-commit) |
-| **D-12** | PyPI (package distribution) | Infrastructure | 🟢 Active | Bлокирует `pip install` | Private registry fallback |
-| **D-13** | Grafana/Prometheus/Loki (observability) | Infrastructure | 🔴 Not Deployed | Bлокирует OV-01..OV-07 | Local Docker-compose для staging |
-| **D-14** | Legal approval для 152-ФЗ compliance | External | 🟢 Confirmed | Bлокирует deployment в production | Документация `docs/152fz.md` |
+| ID | GitHub | Зависимость | Тип | Статус |
+|----|--------|-------------|-----|--------|
+| **D-01** | [#203](https://github.com/realrvs/regulated-llm-eval-framework/issues/203) | Python 3.11+ | Runtime | 🟢 Active |
+| **D-02** | [#189](https://github.com/realrvs/regulated-llm-eval-framework/issues/189) | YandexGPT API | External API | 🟢 Active |
+| **D-03** | [#193](https://github.com/realrvs/regulated-llm-eval-framework/issues/193) | GigaChat API | External API | 🟢 Active |
+| **D-04** | [#191](https://github.com/realrvs/regulated-llm-eval-framework/issues/191) | OpenAI-compatible API | External API | 🟡 Conditional |
+| **D-05** | [#195](https://github.com/realrvs/regulated-llm-eval-framework/issues/195) | Presidio (PII redaction) | Dependency | 🟢 Active |
+| **D-06** | [#190](https://github.com/realrvs/regulated-llm-eval-framework/issues/190) | Typer (CLI) | Dependency | 🟢 Active |
+| **D-07** | [#192](https://github.com/realrvs/regulated-llm-eval-framework/issues/192) | pandas + scikit-learn | Dependency | 🟢 Active |
+| **D-08** | [#197](https://github.com/realrvs/regulated-llm-eval-framework/issues/197) | Jinja2 (reports) | Dependency | 🟢 Active |
+| **D-09** | [#194](https://github.com/realrvs/regulated-llm-eval-framework/issues/194) | Streamlit (human-in-the-loop) | Dependency | 🟡 Optional |
+| **D-10** | [#198](https://github.com/realrvs/regulated-llm-eval-framework/issues/198) | OpenTelemetry SDK | Dependency | 🟢 Active |
+| **D-11** | [#201](https://github.com/realrvs/regulated-llm-eval-framework/issues/201) | GitHub (CI/CD) | Infrastructure | 🟢 Active |
+| **D-12** | [#200](https://github.com/realrvs/regulated-llm-eval-framework/issues/200) | PyPI (distribution) | Infrastructure | 🟢 Active |
+| **D-13** | [#199](https://github.com/realrvs/regulated-llm-eval-framework/issues/199) | Grafana/Prometheus/Loki | Infrastructure | 🔴 Not Deployed |
+| **D-14** | [#202](https://github.com/realrvs/regulated-llm-eval-framework/issues/202) | Legal approval (152-ФЗ) | External | 🟢 Confirmed |
 
 ---
 
